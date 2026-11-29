@@ -31,6 +31,7 @@ ______________________________________________________________________
     - [Topic View](#topic-view)
     - [Start New Topic (ckEditor)](#start-new-topic-ckeditor)
     - [Admin View](#admin-view)
+- [Requirements](#requirements)
 - [Installation](#installation)
   - [Step 1: Install the Package](#step-1-install-the-package)
   - [Step 2: Configure Alliance Auth](#step-2-configure-alliance-auth)
@@ -102,6 +103,26 @@ these kinds of changes. For your own sanity, and mine :-)
 
 ![Screenshot: Admin View]
 
+<!-- requirements:generated:start -->
+
+## Requirements<a name="requirements"></a>
+
+> [!NOTE]
+>
+> All requirements except Python are installed or updated automatically if needed.
+>
+> If the required Alliance Auth version is higher than your installed version, update Alliance Auth manually first to prevent issues.
+
+| Requirement                                                      | Version constraint |
+| ---------------------------------------------------------------- | ------------------ |
+| Python                                                           | `>=3.11,<3.15`     |
+| [Alliance Auth](https://pypi.org/project/allianceauth/)          | `>=5.2,<6`         |
+| [dhooks-lite](https://pypi.org/project/dhooks-lite/)             | `>=1.1`            |
+| [Django CKEditor 5](https://pypi.org/project/django-ckeditor-5/) | `>=0.2.19`         |
+| [Unidecode](https://pypi.org/project/unidecode/)                 | `>=1.3.7`          |
+
+<!-- requirements:generated:end -->
+
 ## Installation<a name="installation"></a>
 
 **Important**: Please make sure you meet all preconditions before you proceed:
@@ -116,7 +137,7 @@ these kinds of changes. For your own sanity, and mine :-)
 ### Step 1: Install the Package<a name="step-1-install-the-package"></a>
 
 Make sure you're in the virtual environment (venv) of your Alliance Auth
-installation Then install the latest release directly from PyPi.
+installation. Then install the latest release directly from PyPi.
 
 ```shell
 pip install aa-forum==3.3.2
