@@ -44,6 +44,8 @@ ______________________________________________________________________
   - [Step 5: Setting up Permissions](#step-5-setting-up-permissions)
   - [Step 6: (Optional) Settings for Discord Proxy (If Used)](#step-6-optional-settings-for-discord-proxy-if-used)
 - [Changelog](#changelog)
+  - [3.3.2 - 2026-11-03](#332---2026-11-03)
+    - [Changed](#changed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -465,9 +467,19 @@ If you are using [discordproxy] to send Discord messages, you can configure the 
 | `DISCORDPROXY_HOST` | Hostname used to communicate with Discord Proxy. | `localhost` |
 | `DISCORDPROXY_PORT` | Port used to communicate with Discord Proxy.     | `50051`     |
 
+<!-- changelog:generated:start -->
+
 ## Changelog<a name="changelog"></a>
 
-See [CHANGELOG.md]
+### [3.3.2](https://github.com/ppfeufer/aa-forum/compare/v3.3.1...v3.3.2) - 2026-11-03<a name="332---2026-11-03"></a>
+
+#### Changed<a name="changed"></a>
+
+- Translations updated
+
+See the [full changelog](https://github.com/ppfeufer/aa-forum/blob/master/CHANGELOG.md).
+
+<!-- changelog:generated:end -->
 
 ## Translation Status<a name="translation-status"></a>
 
@@ -506,7 +518,6 @@ Please make sure to read the [Contribution Guidelines].
 [badge: translation status]: https://weblate.ppfeufer.de/widget/alliance-auth-apps/aa-forum/svg-badge.svg "Translation Status"
 [badge: version]: https://img.shields.io/pypi/v/aa-forum?label=release "Version"
 [black code formatter documentation]: http://black.readthedocs.io/en/latest/
-[changelog.md]: https://github.com/ppfeufer/aa-forum/blob/master/CHANGELOG.md
 [code of conduct]: https://github.com/ppfeufer/aa-forum/blob/master/CODE_OF_CONDUCT.md
 [contribution guidelines]: https://github.com/ppfeufer/aa-forum/blob/master/CONTRIBUTING.md
 [discordproxy]: https://gitlab.com/ErikKalkoken/discordproxy

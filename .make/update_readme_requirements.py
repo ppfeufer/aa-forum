@@ -21,6 +21,7 @@ END_MARKER = "<!-- requirements:generated:end -->"
 # Mapping of known package names to their display names
 DEPENDENCY_NAMES = {
     "allianceauth": "Alliance Auth",
+    "allianceauth-discordbot": "AA-Discordbot",
     "celery": "Celery",
     "django-ckeditor-5": "Django CKEditor 5",
     "django-esi": "Django ESI",
