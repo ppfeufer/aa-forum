@@ -44,8 +44,9 @@ ______________________________________________________________________
   - [Step 5: Setting up Permissions](#step-5-setting-up-permissions)
   - [Step 6: (Optional) Settings for Discord Proxy (If Used)](#step-6-optional-settings-for-discord-proxy-if-used)
 - [Changelog](#changelog)
-  - [3.3.2 - 2026-11-03](#332---2026-11-03)
+  - [3.4.0 - 2026-12-07](#340---2026-12-07)
     - [Changed](#changed)
+    - [Removed](#removed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -117,7 +118,7 @@ these kinds of changes. For your own sanity, and mine :-)
 
 | Requirement                                                      | Version constraint |
 | ---------------------------------------------------------------- | ------------------ |
-| Python                                                           | `>=3.11,<3.15`     |
+| Python                                                           | `>=3.12,<3.15`     |
 | [Alliance Auth](https://pypi.org/project/allianceauth/)          | `>=5.2,<6`         |
 | [dhooks-lite](https://pypi.org/project/dhooks-lite/)             | `>=1.1`            |
 | [Django CKEditor 5](https://pypi.org/project/django-ckeditor-5/) | `>=0.2.19`         |
@@ -142,7 +143,7 @@ Make sure you're in the virtual environment (venv) of your Alliance Auth
 installation. Then install the latest release directly from PyPi.
 
 ```shell
-pip install aa-forum==3.3.2
+pip install aa-forum==3.4.0
 ```
 
 ### Step 2: Configure Alliance Auth<a name="step-2-configure-alliance-auth"></a>
@@ -471,11 +472,15 @@ If you are using [discordproxy] to send Discord messages, you can configure the 
 
 ## Changelog<a name="changelog"></a>
 
-### [3.3.2](https://github.com/ppfeufer/aa-forum/compare/v3.3.1...v3.3.2) - 2026-11-03<a name="332---2026-11-03"></a>
+### [3.4.0](https://github.com/ppfeufer/aa-forum/compare/v3.3.2...v3.4.0) - 2026-12-07<a name="340---2026-12-07"></a>
 
 #### Changed<a name="changed"></a>
 
 - Translations updated
+
+#### Removed<a name="removed"></a>
+
+- Support for Python 3.11
 
 See the [full changelog](https://github.com/ppfeufer/aa-forum/blob/master/CHANGELOG.md).
 
