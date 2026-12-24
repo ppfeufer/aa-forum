@@ -108,6 +108,29 @@ class TestHelperText(BaseTestCase):
             container=cleaned_string,
         )
 
+    def test_should_reject_stored_xss_payloads(self):
+        """
+        Test that disallowed elements, attributes and protocols are removed.
+        """
+
+        string = (
+            '<img src="x" onerror="alert(1)">'
+            '<a href="javascript:alert(1)" onclick="alert(2)">Link</a>'
+            '<iframe src="https://example.com"></iframe>'
+            '<svg onload="alert(3)"></svg>'
+            '<p style="color:red" onclick="alert(4)">Safe text</p>'
+        )
+
+        cleaned_string = string_cleanup(string=string)
+
+        self.assertNotIn("onerror", cleaned_string)
+        self.assertNotIn("onclick", cleaned_string)
+        self.assertNotIn("javascript:", cleaned_string)
+        self.assertNotIn("iframe", cleaned_string)
+        self.assertNotIn("svg", cleaned_string)
+        self.assertNotIn("style=", cleaned_string)
+        self.assertIn("Safe text", cleaned_string)
+
     def test_should_return_none_for_get_image_url(self):
         """
         Test should return none for get_image_url because there is none

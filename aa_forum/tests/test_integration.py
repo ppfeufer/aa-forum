@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 # Third Party
 import requests
+from bs4 import BeautifulSoup
 from django_webtest import WebTest
 from faker import Faker
 
@@ -532,9 +533,11 @@ class TestForumUI(WebTest):
         self.assertEqual(first=new_topic.subject, second="Recent Discoveries")
 
         new_message = Message.objects.last()
+        parsed_message = BeautifulSoup(new_message.message, "html.parser")
+        self.assertEqual(parsed_message.get_text(), "Energy of the Higgs boson ")
         self.assertEqual(
-            first=new_message.message,
-            second="Energy of the Higgs boson <img src='/images/images/038/929/227/large/marc-bell-2a.jpg'>",  # pylint: disable=line-too-long
+            parsed_message.find("img").get("src"),
+            "/images/images/038/929/227/large/marc-bell-2a.jpg",
         )
 
         info = {"test1": "value1", "test2": "value2"}
@@ -593,9 +596,11 @@ class TestForumUI(WebTest):
         new_topic = Topic.objects.last()
         self.assertEqual(first=new_topic.subject, second="Recent Discoveries")
         new_message = Message.objects.last()
+        parsed_message = BeautifulSoup(new_message.message, "html.parser")
+        self.assertEqual(parsed_message.get_text(), "Energy of the Higgs boson ")
         self.assertEqual(
-            first=new_message.message,
-            second="Energy of the Higgs boson <img src='https://cdnb.artstation.com/p/assets/images/images/038/929/227/large/marc-bell-2a.jpg'>",  # pylint: disable=line-too-long
+            parsed_message.find("img").get("src"),
+            "https://cdnb.artstation.com/p/assets/images/images/038/929/227/large/marc-bell-2a.jpg",
         )
 
         info = {"test1": "value1", "test2": "value2"}

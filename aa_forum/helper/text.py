@@ -7,6 +7,7 @@ import html
 import re
 
 # Third Party
+import bleach
 from bs4 import BeautifulSoup
 
 # Django
@@ -21,6 +22,57 @@ from aa_forum.constants import DISCORD_EMBED_MESSAGE_LENGTH
 from aa_forum.providers.applogger import AppLogger
 
 logger = AppLogger(my_logger=get_extension_logger(name=__name__))
+
+ALLOWED_TAGS = frozenset(
+    {
+        "a",
+        "abbr",
+        "b",
+        "blockquote",
+        "br",
+        "code",
+        "div",
+        "em",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "hr",
+        "i",
+        "img",
+        "li",
+        "ol",
+        "p",
+        "pre",
+        "s",
+        "span",
+        "strong",
+        "sub",
+        "sup",
+        "table",
+        "tbody",
+        "td",
+        "tfoot",
+        "th",
+        "thead",
+        "tr",
+        "u",
+        "ul",
+    }
+)
+
+ALLOWED_ATTRIBUTES = {
+    "*": {"class"},
+    "a": {"href", "rel", "target", "title"},
+    "img": {"alt", "height", "src", "title", "width"},
+    "ol": {"start", "type"},
+    "td": {"colspan", "rowspan"},
+    "th": {"colspan", "rowspan"},
+}
+
+ALLOWED_PROTOCOLS = frozenset({"http", "https", "mailto"})
 
 
 def verify_image_url(image_url):
@@ -108,6 +160,14 @@ def string_cleanup(string: str) -> str:
         string = re_head.sub(repl="", string=string)
         string = re_script.sub(repl="", string=string)
         string = re_css.sub(repl="", string=string)
+
+        string = bleach.clean(
+            text=string,
+            tags=ALLOWED_TAGS,
+            attributes=ALLOWED_ATTRIBUTES,
+            protocols=ALLOWED_PROTOCOLS,
+            strip=True,
+        )
 
     logger.debug(msg=f"Cleaned up string: {string}")
 
