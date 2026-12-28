@@ -9,22 +9,20 @@ from http import HTTPStatus
 from django.test import RequestFactory
 from django.urls import reverse
 
+# Alliance Auth
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Forum
 from aa_forum.helper.user import get_user_profile
 from aa_forum.models import LastMessageSeen
-from aa_forum.tests import BaseTestCase
-from aa_forum.tests.utils import (
-    create_board,
-    create_category,
-    create_fake_messages,
-    create_fake_user,
-    create_topic,
-    random_id,
-)
+from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.messages import create_fake_messages
+from aa_forum.tests.fixtures.models import create_board, create_category, create_topic
 from aa_forum.views.widgets import dashboard_widgets
 
 
-class TestDashboardWidgets(BaseTestCase):
+class TestDashboardWidgets(NoSocketsTestCase):
     """
     Tests for dashboard_widgets
     """
@@ -37,7 +35,18 @@ class TestDashboardWidgets(BaseTestCase):
         :rtype:
         """
 
-        user = create_fake_user(character_id=random_id(), character_name="No Perm")
+        user = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
 
         request = RequestFactory().get("/")
         request.user = user
@@ -54,10 +63,23 @@ class TestDashboardWidgets(BaseTestCase):
         :rtype:
         """
 
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="William Riker",
             character_id=random_id(),
-            character_name="With Perm",
-            permissions=["aa_forum.basic_access"],
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        user = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(perm="aa_forum.basic_access"),
+            ],
+            user=user,
         )
 
         # ensure the user profile exists and toggle the unread topics widget on
@@ -77,7 +99,7 @@ class TestDashboardWidgets(BaseTestCase):
         self.assertIn('id="aa-forum-dashboard-widget-unread-topics"', result)
 
 
-class TestAjaxUnreadTopics(BaseTestCase):
+class TestAjaxUnreadTopics(NoSocketsTestCase):
     """
     Tests for ajax_unread_topics
     """
@@ -90,10 +112,23 @@ class TestAjaxUnreadTopics(BaseTestCase):
         :rtype:
         """
 
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="William Riker",
             character_id=random_id(),
-            character_name="No Perm",
-            permissions=["aa_forum.basic_access"],
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        user = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(perm="aa_forum.basic_access"),
+            ],
+            user=user,
         )
         category = create_category(name="Science")
         board = create_board(name="Physics", category=category)
@@ -116,10 +151,23 @@ class TestAjaxUnreadTopics(BaseTestCase):
         :rtype:
         """
 
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="Data")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Data",
             character_id=random_id(),
-            character_name="Reader",
-            permissions=["aa_forum.basic_access"],
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        user = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(perm="aa_forum.basic_access"),
+            ],
+            user=user,
         )
 
         category = create_category(name="Math")
@@ -153,10 +201,23 @@ class TestAjaxUnreadTopics(BaseTestCase):
         :rtype:
         """
 
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="Benjamin_Sisko")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Benjamin Sisko",
             character_id=random_id(),
-            character_name="Watcher",
-            permissions=["aa_forum.basic_access"],
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        user = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(perm="aa_forum.basic_access"),
+            ],
+            user=user,
         )
 
         category = create_category(name="History")

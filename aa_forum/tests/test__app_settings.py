@@ -9,6 +9,9 @@ from unittest.mock import patch
 # Django
 from django.test import modify_settings, override_settings
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Forum
 from aa_forum.app_settings import (
     aa_timezones_installed,
@@ -17,10 +20,9 @@ from aa_forum.app_settings import (
     discord_messaging_proxy_available,
     discordproxy_installed,
 )
-from aa_forum.tests import BaseTestCase
 
 
-class TestModulesInstalled(BaseTestCase):
+class TestModulesInstalled(NoSocketsTestCase):
     """
     Test if modules are installed
     """
@@ -81,7 +83,7 @@ class TestModulesInstalled(BaseTestCase):
         self.assertFalse(expr=aa_timezones_installed())
 
 
-class TestDebugCheck(BaseTestCase):
+class TestDebugCheck(NoSocketsTestCase):
     """
     Test if debug is enabled
     """
@@ -109,7 +111,7 @@ class TestDebugCheck(BaseTestCase):
         self.assertFalse(debug_enabled())
 
 
-class TestDiscordProxyInstalled(BaseTestCase):
+class TestDiscordProxyInstalled(NoSocketsTestCase):
     """
     Test discordproxy_installed function
     """
