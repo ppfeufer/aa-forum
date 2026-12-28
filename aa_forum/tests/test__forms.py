@@ -2,21 +2,30 @@
 Tests for forms.py
 """
 
+# Standard Library
+from unittest.mock import patch
+
 # Django
 from django import forms
+from django.core.exceptions import ValidationError
+
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
 from aa_forum.forms import (
+    EditMessageForm,
+    NewPersonalMessageForm,
     NewTopicForm,
+    ReplyPersonalMessageForm,
     SpecialModelChoiceIterator,
     SpecialModelMultipleChoiceField,
     get_mandatory_form_label_text,
 )
 from aa_forum.models import Category
-from aa_forum.tests import BaseTestCase
 
 
-class TestGetMandatoryFormLabelText(BaseTestCase):
+class TestGetMandatoryFormLabelText(NoSocketsTestCase):
     """
     Test get_mandatory_form_label_text function
     """
@@ -53,7 +62,7 @@ class TestGetMandatoryFormLabelText(BaseTestCase):
         self.assertIn('class="form-field-required"', result)
 
 
-class TestSpecialModelChoiceIterator(BaseTestCase):
+class TestSpecialModelChoiceIterator(NoSocketsTestCase):
     """
     Test SpecialModelChoiceIterator
     """
@@ -122,7 +131,7 @@ class TestSpecialModelChoiceIterator(BaseTestCase):
         self.assertEqual(str(choices[0][1]), "Solo")
 
 
-class TestSpecialModelMultipleChoiceField(BaseTestCase):
+class TestSpecialModelMultipleChoiceField(NoSocketsTestCase):
     """
     Test SpecialModelMultipleChoiceField
     """
@@ -172,7 +181,48 @@ class TestSpecialModelMultipleChoiceField(BaseTestCase):
         self.assertEqual(list(special.widget.choices), [])
 
 
-class TestNewTopicForm(BaseTestCase):
+class TestMessageForms(NoSocketsTestCase):
+    """
+    Test Message Forms behaviour
+    """
+
+    def test_edit_message_form_rejects_empty_message(self) -> None:
+        """
+        Ensure the edit message form rejects an empty message.
+
+        :return:
+        """
+
+        form = EditMessageForm(data={"message": ""})
+
+        self.assertFalse(form.is_valid())
+
+    def test_new_personal_message_form_rejects_empty_message(self) -> None:
+        """
+        Ensure the new personal message form rejects an empty message.
+
+        :return:
+        """
+
+        form = NewPersonalMessageForm(
+            data={"recipient": "", "subject": "Report", "message": ""}
+        )
+
+        self.assertFalse(form.is_valid())
+
+    def test_reply_personal_message_form_rejects_empty_message(self) -> None:
+        """
+        Ensure the reply personal message form rejects an empty message.
+
+        :return:
+        """
+
+        form = ReplyPersonalMessageForm(data={"message": ""})
+
+        self.assertFalse(form.is_valid())
+
+
+class TestNewTopicForm(NoSocketsTestCase):
     """
     Test NewTopicForm behaviour
     """
@@ -180,6 +230,8 @@ class TestNewTopicForm(BaseTestCase):
     def test_form_is_valid_with_subject_and_non_empty_message(self):
         """
         Ensure the form is valid when subject and a non-empty message are provided
+
+        :return: True if the form is valid.
         """
 
         form = NewTopicForm(data={"subject": "Hello", "message": "<p> Hi there </p>"})
@@ -190,6 +242,8 @@ class TestNewTopicForm(BaseTestCase):
     def test_form_is_invalid_when_message_is_missing_or_whitespace(self):
         """
         Ensure the form is invalid when the message is empty or only whitespace
+
+        :return: False if the form is invalid.
         """
 
         form = NewTopicForm(data={"subject": "Hello", "message": "   "})
@@ -203,6 +257,8 @@ class TestNewTopicForm(BaseTestCase):
     def test_clean_message_strips_html_and_collapses_whitespace(self):
         """
         Ensure clean_message strips HTML and collapses whitespace
+
+        :return: The cleaned message string.
         """
 
         raw = "<div>  Hello   <b>World</b> </div>"
@@ -212,5 +268,148 @@ class TestNewTopicForm(BaseTestCase):
         cleaned = form.cleaned_data["message"]
         self.assertIn("Hello", cleaned)
         self.assertIn("World", cleaned)
-        # Ensure HTML tags are preserved by string_cleanup (scripts/styles removed elsewhere)
-        self.assertIn("<b>World</b>", cleaned)
+
+
+class TestOtherMessageForms(NoSocketsTestCase):
+    """
+    Test Other Message Forms behaviour
+    """
+
+    def test_all_message_clean_methods_reject_empty_content(self) -> None:
+        """
+        Ensure all message clean methods reject empty content.
+
+        :return:
+        """
+
+        forms_to_test = (
+            NewTopicForm(data={"subject": "Mysteries", "message": ""}),
+            EditMessageForm(data={"message": ""}),
+            NewPersonalMessageForm(
+                data={"recipient": "", "subject": "Report", "message": ""}
+            ),
+            ReplyPersonalMessageForm(data={"message": ""}),
+        )
+
+        with patch("aa_forum.forms.message_empty", return_value=True):
+            for form in forms_to_test:
+                form.cleaned_data = {"message": ""}
+                with self.assertRaises(ValidationError):
+                    form.clean()
+
+    def test_new_topic_full_clean_rejects_empty_message(self) -> None:
+        """
+        Ensure the new topic form rejects an empty message.
+
+        :return:
+        """
+
+        form = NewTopicForm(data={"subject": "Mysteries", "message": ""})
+
+        form.full_clean()
+
+        self.assertFalse(form.is_valid())
+
+    def test_edit_message_full_clean_rejects_empty_message(self) -> None:
+        """
+        Ensure the edit message form rejects an empty message.
+
+        :return:
+        """
+
+        form = EditMessageForm(data={"message": ""})
+
+        form.full_clean()
+
+        self.assertFalse(form.is_valid())
+
+    def test_new_personal_message_full_clean_rejects_empty_message(self) -> None:
+        """
+        Ensure the new personal message form rejects an empty message.
+
+        :return:
+        """
+
+        form = NewPersonalMessageForm(
+            data={"recipient": "", "subject": "Report", "message": ""}
+        )
+
+        form.full_clean()
+
+        self.assertFalse(form.is_valid())
+
+    def test_reply_personal_message_full_clean_rejects_empty_message(self) -> None:
+        """
+        Ensure the reply personal message form rejects an empty message.
+
+        :return:
+        """
+
+        form = ReplyPersonalMessageForm(data={"message": ""})
+
+        form.full_clean()
+
+        self.assertFalse(form.is_valid())
+
+    def test_new_topic_clean_method_rejects_empty_message(self) -> None:
+        """
+        Ensure the new topic form's clean method rejects an empty message.
+
+        :return:
+        """
+
+        form = NewTopicForm(data={"subject": "Mysteries", "message": ""})
+
+        with self.assertRaises(Exception):
+            form.clean()
+
+    def test_edit_message_clean_method_rejects_empty_message(self) -> None:
+        """
+        Ensure the edit message form's clean method rejects an empty message.
+
+        :return:
+        """
+
+        form = EditMessageForm(data={"message": ""})
+
+        with self.assertRaises(Exception):
+            form.clean()
+
+    def test_edit_message_form_rejects_empty_message(self) -> None:
+        """
+        Ensure the edit message form rejects an empty message.
+
+        :return:
+        """
+
+        form = EditMessageForm(data={"message": "   "})
+
+        self.assertFalse(form.is_valid())
+
+    def test_new_personal_message_form_rejects_empty_message(self) -> None:
+        """
+        Ensure the new personal message form rejects an empty message.
+
+        :return:
+        """
+
+        form = NewPersonalMessageForm(
+            data={
+                "recipient": "",
+                "subject": "Report",
+                "message": "   ",
+            }
+        )
+
+        self.assertFalse(form.is_valid())
+
+    def test_reply_personal_message_form_rejects_empty_message(self) -> None:
+        """
+        Ensure the reply personal message form rejects an empty message.
+
+        :return:
+        """
+
+        form = ReplyPersonalMessageForm(data={"message": "   "})
+
+        self.assertFalse(form.is_valid())

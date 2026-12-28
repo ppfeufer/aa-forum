@@ -4,6 +4,7 @@ Tests for the template tags
 
 # Standard Library
 from datetime import datetime
+from unittest.mock import patch
 
 # Third Party
 from dateutil import parser
@@ -15,21 +16,25 @@ from django.urls import reverse
 
 # Alliance Auth
 from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
 from aa_forum.models import PersonalMessage, get_sentinel_user
-from aa_forum.templatetags.aa_forum import personal_message_unread_count
-from aa_forum.tests import BaseTestCase
-from aa_forum.tests.utils import create_fake_user, random_id, render_template
+from aa_forum.templatetags.aa_forum import (
+    SetVarNode,
+    aa_forum_time,
+    personal_message_unread_count,
+)
+from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.templates import render_template
 
 
-class TestMainCharacterName(BaseTestCase):
+class TestMainCharacterName(NoSocketsTestCase):
     """
     Tests for main_character_name template tag
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up template
 
@@ -37,8 +42,8 @@ class TestMainCharacterName(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.template = "{% load aa_forum %}{{ user|aa_forum_main_character_name }}"
+        super().setUp()
+        self.template = "{% load aa_forum %}{{ user|aa_forum_main_character_name }}"
 
     def test_should_contain_character_name_for_users_with_main(self):
         """
@@ -49,14 +54,25 @@ class TestMainCharacterName(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(character_id=random_id(), character_name="Bruce Wayne")
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="",
+            disconnect_signals=True,
+        )
         context = {"user": user}
 
         # when
         result = render_template(string=self.template, context=context)
 
         # then
-        self.assertEqual(first=result, second="Bruce Wayne")
+        self.assertEqual(first=result, second="Jean-Luc Picard")
 
     def test_should_contain_user_character_name_for_users_without_main(self):
         """
@@ -67,7 +83,7 @@ class TestMainCharacterName(BaseTestCase):
         """
 
         # given
-        user = AuthUtils.create_user("john")
+        user = AuthUtils.create_member(username="john")
         context = {"user": user}
 
         # when
@@ -112,13 +128,12 @@ class TestMainCharacterName(BaseTestCase):
         self.assertEqual(first=result, second="")
 
 
-class TestMainCharacterId(BaseTestCase):
+class TestMainCharacterId(NoSocketsTestCase):
     """
     Tests for aa_forum_main_character_id template tag
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up template
 
@@ -126,8 +141,8 @@ class TestMainCharacterId(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.template = "{% load aa_forum %}{{ user|aa_forum_main_character_id }}"
+        super().setUp()
+        self.template = "{% load aa_forum %}{{ user|aa_forum_main_character_id }}"
 
     def test_should_contain_character_id_for_users_with_main(self):
         """
@@ -138,7 +153,18 @@ class TestMainCharacterId(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(character_id=random_id(), character_name="Bruce Wayne")
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
         context = {"user": user}
 
         # when
@@ -158,7 +184,7 @@ class TestMainCharacterId(BaseTestCase):
         """
 
         # given
-        user = AuthUtils.create_user("john")
+        user = AuthUtils.create_member(username="William_Riker")
         context = {"user": user}
 
         # when
@@ -203,13 +229,12 @@ class TestMainCharacterId(BaseTestCase):
         self.assertEqual(first=result, second="1")
 
 
-class TestMainCharacterCorporationName(BaseTestCase):
+class TestMainCharacterCorporationName(NoSocketsTestCase):
     """
     Tests for aa_forum_main_character_corporation_name template tag
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up template
 
@@ -217,8 +242,8 @@ class TestMainCharacterCorporationName(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.template = (
+        super().setUp()
+        self.template = (
             "{% load aa_forum %}{{ user|aa_forum_main_character_corporation_name }}"
         )
 
@@ -231,12 +256,17 @@ class TestMainCharacterCorporationName(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            corporation_id=2001,
-            corporation_name="Wayne Tech Inc.",
-            corporation_ticker="WYT",
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
         context = {"user": user}
 
@@ -244,7 +274,7 @@ class TestMainCharacterCorporationName(BaseTestCase):
         result = render_template(string=self.template, context=context)
 
         # then
-        self.assertEqual(first=result, second="Wayne Tech Inc.")
+        self.assertEqual(first=result, second="Starfleet Command")
 
     def test_should_be_empty_for_users_without_main(self):
         """
@@ -255,7 +285,7 @@ class TestMainCharacterCorporationName(BaseTestCase):
         """
 
         # given
-        user = AuthUtils.create_user("john")
+        user = AuthUtils.create_member(username="William_Riker")
         context = {"user": user}
 
         # when
@@ -300,14 +330,13 @@ class TestMainCharacterCorporationName(BaseTestCase):
         self.assertEqual(first=result, second="")
 
 
-class TestMainCorporationId(BaseTestCase):
+class TestMainCorporationId(NoSocketsTestCase):
     """
     Tests for aa_forum_main_character_corporation_id template tag
 
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up template
 
@@ -315,8 +344,8 @@ class TestMainCorporationId(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.template = (
+        super().setUp()
+        self.template = (
             "{% load aa_forum %}{{ user|aa_forum_main_character_corporation_id }}"
         )
 
@@ -329,12 +358,17 @@ class TestMainCorporationId(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            corporation_id=2001,
-            corporation_name="Wayne Tech Inc.",
-            corporation_ticker="WYT",
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
         context = {"user": user}
 
@@ -353,7 +387,7 @@ class TestMainCorporationId(BaseTestCase):
         """
 
         # given
-        user = AuthUtils.create_user(username="john")
+        user = AuthUtils.create_member(username="William_Riker")
         context = {"user": user}
 
         # when
@@ -398,13 +432,12 @@ class TestMainCorporationId(BaseTestCase):
         self.assertEqual(first=result, second="1")
 
 
-class TestMainCharacterAllianceName(BaseTestCase):
+class TestMainCharacterAllianceName(NoSocketsTestCase):
     """
     Tests for aa_forum_main_character_alliance_name template tag
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up template
 
@@ -412,8 +445,8 @@ class TestMainCharacterAllianceName(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.template = (
+        super().setUp()
+        self.template = (
             "{% load aa_forum %}{{ user|aa_forum_main_character_alliance_name }}"
         )
 
@@ -426,14 +459,17 @@ class TestMainCharacterAllianceName(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            corporation_id=2001,
-            corporation_name="Wayne Tech Inc.",
-            corporation_ticker="WYT",
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
             alliance_id=3001,
-            alliance_name="Wayne Enterprices",
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
         context = {"user": user}
@@ -442,7 +478,10 @@ class TestMainCharacterAllianceName(BaseTestCase):
         result = render_template(string=self.template, context=context)
 
         # then
-        self.assertEqual(first=result, second="Wayne Enterprices")
+        self.assertEqual(
+            first=result,
+            second="United Federation of Planets",
+        )
 
     def test_should_be_empty_for_users_without_main(self):
         """
@@ -453,7 +492,7 @@ class TestMainCharacterAllianceName(BaseTestCase):
         """
 
         # given
-        user = AuthUtils.create_user("john")
+        user = AuthUtils.create_member(username="William_Riker")
         context = {"user": user}
 
         # when
@@ -471,13 +510,17 @@ class TestMainCharacterAllianceName(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="William Riker",
             character_id=2012,
-            character_name="William Riker",
-            corporation_id=2012,
-            corporation_name="Starfleet",
-            corporation_ticker="SF",
+            corp_id=2012,
+            corp_name="Starfleet",
+            corp_ticker="SF",
             alliance_id=None,
+            alliance_name="",
+            disconnect_signals=True,
         )
 
         context = {"user": user}
@@ -524,13 +567,12 @@ class TestMainCharacterAllianceName(BaseTestCase):
         self.assertEqual(first=result, second="")
 
 
-class TestMainAllianceId(BaseTestCase):
+class TestMainAllianceId(NoSocketsTestCase):
     """
     Tests for aa_forum_main_character_alliance_id template tag
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up template
 
@@ -538,8 +580,8 @@ class TestMainAllianceId(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.template = (
+        super().setUp()
+        self.template = (
             "{% load aa_forum %}{{ user|aa_forum_main_character_alliance_id }}"
         )
 
@@ -552,14 +594,17 @@ class TestMainAllianceId(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            corporation_id=2001,
-            corporation_name="Wayne Tech Inc.",
-            corporation_ticker="WYT",
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
             alliance_id=3001,
-            alliance_name="Wayne Enterprises",
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
         context = {"user": user}
 
@@ -578,7 +623,7 @@ class TestMainAllianceId(BaseTestCase):
         """
 
         # given
-        user = AuthUtils.create_user("john")
+        user = AuthUtils.create_member(username="William_Riker")
         context = {"user": user}
 
         # when
@@ -596,13 +641,17 @@ class TestMainAllianceId(BaseTestCase):
         """
 
         # given
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="William Riker",
             character_id=2012,
-            character_name="William Riker",
-            corporation_id=2012,
-            corporation_name="Starfleet",
-            corporation_ticker="SF",
+            corp_id=2012,
+            corp_name="Starfleet",
+            corp_ticker="SF",
             alliance_id=None,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
         context = {"user": user}
@@ -649,7 +698,7 @@ class TestMainAllianceId(BaseTestCase):
         self.assertEqual(first=result, second="1")
 
 
-class TestForumTemplateVariables(BaseTestCase):
+class TestForumTemplateVariables(NoSocketsTestCase):
     """
     Tests for aa_forum template_variables template tag
     """
@@ -704,14 +753,17 @@ class TestForumTemplateVariables(BaseTestCase):
         :rtype:
         """
 
-        user = create_fake_user(
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            corporation_id=2001,
-            corporation_name="Wayne Tech Inc.",
-            corporation_ticker="WYT",
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
             alliance_id=3001,
-            alliance_name="Wayne Enterprises",
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
         self.client.force_login(user)
@@ -733,24 +785,30 @@ class TestForumTemplateVariables(BaseTestCase):
         """
 
         # given (creating our personal message)
-        user_sender = create_fake_user(
+        user_sender = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user_sender,
+            name="Jean-Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            corporation_id=2001,
-            corporation_name="Wayne Tech Inc.",
-            corporation_ticker="WYT",
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
             alliance_id=3001,
-            alliance_name="Wayne Enterprises",
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
-        user_receiver = create_fake_user(
+        user_receiver = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=user_receiver,
+            name="William Riker",
             character_id=random_id(),
-            character_name="Batman",
-            corporation_id=2001,
-            corporation_name="Wayne Tech Inc.",
-            corporation_ticker="WYT",
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
             alliance_id=3001,
-            alliance_name="Wayne Enterprises",
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
         PersonalMessage.objects.create(
@@ -772,13 +830,12 @@ class TestForumTemplateVariables(BaseTestCase):
         )
 
 
-class TestHighlightSearchTerm(BaseTestCase):
+class TestHighlightSearchTerm(NoSocketsTestCase):
     """
     Tests for highlight_search_term template tag
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Setup
 
@@ -786,31 +843,31 @@ class TestHighlightSearchTerm(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
+        super().setUp()
 
-        cls.message_text = "Lorem Ipsum"
-        cls.message_with_link = '<a href="https://lorem-ipsum.com">Lorem Ipsum</a>'
-        cls.message_with_link_without_href = '<a title="Lorem Ipsum">Lorem Ipsum</a>'
-        cls.message_with_link_and_title = (
+        self.message_text = "Lorem Ipsum"
+        self.message_with_link = '<a href="https://lorem-ipsum.com">Lorem Ipsum</a>'
+        self.message_with_link_without_href = '<a title="Lorem Ipsum">Lorem Ipsum</a>'
+        self.message_with_link_and_title = (
             '<a href="https://lorem-ipsum.com" title="Lorem Ipsum">Lorem Ipsum</a>'
         )
-        cls.message_with_link_and_name = (
+        self.message_with_link_and_name = (
             '<a href="https://lorem-ipsum.com" name="Lorem Ipsum">Lorem Ipsum</a>'
         )
-        cls.message_with_image = (
+        self.message_with_image = (
             '<img src="https://lorem-ipsum.com/lorem-ipsum.jpg"> Lorem Ipsum'
         )
-        cls.message_with_image_without_src = '<img alt="Lorem Ipsum"> Lorem Ipsum'
-        cls.message_with_image_and_alt = (
+        self.message_with_image_without_src = '<img alt="Lorem Ipsum"> Lorem Ipsum'
+        self.message_with_image_and_alt = (
             '<img src="https://lorem-ipsum.com/lorem-ipsum.jpg" alt="Lorem Ipsum"> '
             "Lorem Ipsum"
         )
-        cls.message_with_image_and_title = (
+        self.message_with_image_and_title = (
             '<img src="https://lorem-ipsum.com/lorem-ipsum.jpg" title="Lorem Ipsum"> '
             "Lorem Ipsum"
         )
-        cls.search_term = "Lorem"
-        cls.template = (
+        self.search_term = "Lorem"
+        self.template = (
             "{% load aa_forum %}"
             "{{ message|aa_forum_highlight_search_term:search_term  }}"
         )
@@ -1007,13 +1064,75 @@ class TestHighlightSearchTerm(BaseTestCase):
         self.assertEqual(first=rendered_template, second=expected_result)
 
 
-class TestForumDatetime(BaseTestCase):
+class TestSetVarNode(NoSocketsTestCase):
+    """
+    Tests for SetVarNode template tag
+    """
+
+    def test_missing_template_variable_resolves_to_empty_string(self) -> None:
+        """
+        Test that a missing template variable resolves to an empty string
+
+        :return:
+        """
+
+        node = SetVarNode(var_name="result", var_value="missing.value")
+        context = {}
+
+        rendered = node.render(context=context)
+
+        self.assertEqual(first=rendered, second="")
+        self.assertEqual(first=context["result"], second="")
+
+
+class TestAaForumTime(NoSocketsTestCase):
     """
     Tests for aa_forum_time template tag
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def test_empty_datetime_returns_empty_string(self) -> None:
+        """
+        Test that passing an empty datetime returns an empty string
+
+        :return:
+        """
+
+        self.assertEqual(first=aa_forum_time(db_datetime=None), second="")
+
+    def test_datetime_without_formats_support_falls_back_to_format(self) -> None:
+        """
+        Test that when datetime formats are not supported, it falls back to the default format
+
+        :return:
+        """
+
+        value = datetime(year=2021, month=8, day=17, hour=5, minute=38, second=13)
+
+        with (
+            patch(
+                "aa_forum.templatetags.aa_forum.aa_timezones_installed",
+                return_value=False,
+            ),
+            patch(
+                "aa_forum.templatetags.aa_forum.formats.date_format",
+                side_effect=AttributeError,
+            ),
+            patch(
+                "aa_forum.templatetags.aa_forum.format",
+                side_effect=AttributeError,
+            ),
+        ):
+            result = aa_forum_time(db_datetime=value)
+
+        self.assertEqual(first=result, second=", 05:38:13")
+
+
+class TestForumDatetime(NoSocketsTestCase):
+    """
+    Tests for aa_forum_time template tag
+    """
+
+    def setUp(self) -> None:
         """
         Setup
 
@@ -1021,10 +1140,10 @@ class TestForumDatetime(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
+        super().setUp()
 
-        cls.db_datetime = parser.parse(timestr="2021-08-17 05:38:13.887496")
-        cls.template = "{% load aa_forum %}{{ message_date|aa_forum_time }}"
+        self.db_datetime = parser.parse(timestr="2021-08-17 05:38:13.887496")
+        self.template = "{% load aa_forum %}{{ message_date|aa_forum_time }}"
 
     @modify_settings(INSTALLED_APPS={"remove": "timezones"})
     def test_should_return_formatted_date_and_time(self):

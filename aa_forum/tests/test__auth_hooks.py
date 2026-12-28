@@ -8,37 +8,63 @@ from http import HTTPStatus
 # Django
 from django.urls import reverse
 
+# Alliance Auth
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Forum
-from aa_forum.tests import BaseTestCase
-from aa_forum.tests.utils import create_fake_user, random_id
+from aa_forum.tests import random_id
 
 
-class TestHooks(BaseTestCase):
+class TestHooks(NoSocketsTestCase):
     """
     Test the app hook into allianceauth
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up groups and users
         """
 
-        super().setUpClass()
+        super().setUp()
 
         # User cannot access
-        cls.user_without_access = create_fake_user(
-            character_id=random_id(), character_name="Peter Parker"
+        self.user_without_access = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=self.user_without_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
         # User can access
-        cls.user_with_basic_access = create_fake_user(
+        self.user_with_basic_access = AuthUtils.create_member(
+            username="Jean-Luc Picard"
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Jean-Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            permissions=["aa_forum.basic_access"],
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(perm="aa_forum.basic_access"),
+            ],
+            user=self.user_with_basic_access,
         )
 
-        cls.html_menu = f"""
+        self.html_menu = f"""
             <li class="d-flex flex-wrap m-2 p-2 pt-0 pb-0 mt-0 mb-0 me-0 pe-0">
                 <i class="nav-link fa-solid fa-comments fa-fw align-self-center me-3 "></i>
                 <a class="nav-link flex-fill align-self-center me-auto" href="{reverse('aa_forum:forum_index')}">

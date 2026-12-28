@@ -4,34 +4,20 @@ Test signals for the aa_forum app
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
 from aa_forum.models import Board, Category
-from aa_forum.tests import BaseTestCase
-from aa_forum.tests.utils import create_fake_user, random_id
+from aa_forum.tests import random_id
 
 MODELS_PATH = "aa_forum.models"
 
 
-class TestBoard(BaseTestCase):
+class TestBoard(NoSocketsTestCase):
     """
     Test signals for Board
     """
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        """
-        Setup
-
-        :return:
-        :rtype:
-        """
-
-        super().setUpClass()
-        cls.user = create_fake_user(
-            character_id=random_id(), character_name="Bruce Wayne"
-        )
-        cls.group = Group.objects.create(name="Superhero")
 
     def setUp(self) -> None:
         """
@@ -41,6 +27,20 @@ class TestBoard(BaseTestCase):
         :rtype:
         """
 
+        super().setUp()
+        self.user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.group = Group.objects.create(name="Starfleet Officers")
         self.category = Category.objects.create(name="Science")
 
     def test_should_set_parent_board_access_restriction(self):

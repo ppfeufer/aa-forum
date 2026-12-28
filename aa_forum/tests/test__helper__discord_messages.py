@@ -6,6 +6,9 @@ Tests for aa_forum.helper.discord_messages
 from types import SimpleNamespace
 from unittest.mock import patch
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Forum
 from aa_forum import __version__
 from aa_forum.app_settings import (
@@ -20,10 +23,9 @@ from aa_forum.helper.discord_messages import (
     _discordproxy_send_private_message,
     send_new_personal_message_notification,
 )
-from aa_forum.tests import BaseTestCase
 
 
-class TestDhooksLiteUserAgent(BaseTestCase):
+class TestDhooksLiteUserAgent(NoSocketsTestCase):
     """
     Test the _dhooks_lite_user_agent helper function to ensure it constructs the UserAgent object correctly and returns it.
     """
@@ -58,7 +60,7 @@ class TestDhooksLiteUserAgent(BaseTestCase):
         self.assertIsNotNone(ua)
 
 
-class TestAAdiscordbotSendPrivateMessage(BaseTestCase):
+class TestAAdiscordbotSendPrivateMessage(NoSocketsTestCase):
     """
     Tests for _aadiscordbot_send_private_message
     """
@@ -141,7 +143,7 @@ class TestAAdiscordbotSendPrivateMessage(BaseTestCase):
                 self.assertIn("allianceauth-discordbot is not available", str(msg))
 
 
-class TestDiscordproxySendPrivateMessage(BaseTestCase):
+class TestDiscordproxySendPrivateMessage(NoSocketsTestCase):
     """
     Tests for _discordproxy_send_private_message
     """
@@ -227,7 +229,7 @@ class TestDiscordproxySendPrivateMessage(BaseTestCase):
                     )
 
 
-class TestSendNewPersonalMessageNotification(BaseTestCase):
+class TestSendNewPersonalMessageNotification(NoSocketsTestCase):
     """
     Tests for send_new_personal_message_notification
     """

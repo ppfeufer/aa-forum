@@ -15,34 +15,35 @@ from django.utils.timezone import now
 # Alliance Auth
 from allianceauth.authentication.models import Permission, User
 from allianceauth.groupmanagement.models import Group
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
 from aa_forum.models import (
     Board,
     Setting,
     Topic,
+    UserProfile,
     _users_with_permission,
     get_sentinel_user,
 )
-from aa_forum.tests import BaseTestCase
-from aa_forum.tests.utils import (
+from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.messages import create_fake_messages
+from aa_forum.tests.fixtures.models import (
     create_board,
     create_category,
-    create_fake_messages,
-    create_fake_user,
     create_last_message_seen,
     create_message,
     create_personal_message,
     create_setting,
     create_topic,
-    my_get_setting,
-    random_id,
 )
+from aa_forum.tests.fixtures.settings import my_get_setting
 
 MODELS_PATH = "aa_forum.models"
 
 
-class TestHelperUsersWithPermission(BaseTestCase):
+class TestHelperUsersWithPermission(NoSocketsTestCase):
     """
     Tests for the _users_with_permission helper function
     """
@@ -59,7 +60,7 @@ class TestHelperUsersWithPermission(BaseTestCase):
         permission = Permission.objects.create(
             codename="can_view", name="Can view", content_type=content_type
         )
-        user = User.objects.create(username="user1")
+        user = AuthUtils.create_member(username="William_Riker")
         user.user_permissions.add(permission)
 
         result = _users_with_permission(permission=permission)
@@ -78,7 +79,9 @@ class TestHelperUsersWithPermission(BaseTestCase):
         permission = Permission.objects.create(
             codename="can_edit", name="Can edit", content_type=content_type
         )
-        superuser = User.objects.create(username="superuser", is_superuser=True)
+        superuser = AuthUtils.create_member(username="Kathryn Janeway")
+        superuser.is_superuser = True
+        superuser.save(update_fields=["is_superuser"])
 
         result = _users_with_permission(permission=permission, include_superusers=True)
 
@@ -96,7 +99,9 @@ class TestHelperUsersWithPermission(BaseTestCase):
         permission = Permission.objects.create(
             codename="can_delete", name="Can delete", content_type=content_type
         )
-        superuser = User.objects.create(username="superuser", is_superuser=True)
+        superuser = AuthUtils.create_member(username="Kathryn Janeway")
+        superuser.is_superuser = True
+        superuser.save(update_fields=["is_superuser"])
 
         result = _users_with_permission(permission=permission, include_superusers=False)
 
@@ -118,7 +123,7 @@ class TestHelperUsersWithPermission(BaseTestCase):
         group1 = Group.objects.create(name="Group1")
         group2 = Group.objects.create(name="Group2")
 
-        user = User.objects.create(username="user2")
+        user = AuthUtils.create_member(username="Data")
         user.groups.add(group1, group2)
 
         group1.permissions.add(permission)
@@ -147,7 +152,7 @@ class TestHelperUsersWithPermission(BaseTestCase):
         self.assertEqual(result.count(), 0)
 
 
-class TestGetSentinelUser(BaseTestCase):
+class TestGetSentinelUser(NoSocketsTestCase):
     """
     Tests for the get_sentinel_user function
     """
@@ -175,7 +180,7 @@ class TestGetSentinelUser(BaseTestCase):
         """
 
         # given
-        User.objects.create_user(username="deleted")
+        AuthUtils.create_user(username="deleted", disconnect_signals=True)
 
         # when
         user = get_sentinel_user()
@@ -184,13 +189,12 @@ class TestGetSentinelUser(BaseTestCase):
         self.assertEqual(first=user.username, second="deleted")
 
 
-class TestBoard(BaseTestCase):
+class TestBoard(NoSocketsTestCase):
     """
     Tests for Board
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up groups and users
 
@@ -198,21 +202,21 @@ class TestBoard(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
+        super().setUp()
 
-        cls.user = create_fake_user(
-            character_id=random_id(), character_name="Bruce Wayne"
+        self.user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
-        cls.group = Group.objects.create(name="Superhero")
-
-    def setUp(self) -> None:
-        """
-        Set up category
-
-        :return:
-        :rtype:
-        """
-
+        self.group = Group.objects.create(name="Starfleet Officers")
         self.category = create_category(name="Science")
 
     def test_model_string_names(self):
@@ -509,17 +513,25 @@ class TestBoard(BaseTestCase):
             board.new_topic(subject="Foobar", message="Foobar", user=self.user)
 
 
-class TestCategory(BaseTestCase):
+class TestCategory(NoSocketsTestCase):
     """
     Tests for Category
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
-        super().setUpClass()
+    def setUp(self) -> None:
+        super().setUp()
 
-        cls.user = create_fake_user(
-            character_id=random_id(), character_name="Bruce Wayne"
+        self.user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
     def test_model_string_names(self):
@@ -665,24 +677,10 @@ class TestCategory(BaseTestCase):
 
 
 @patch(MODELS_PATH + ".Setting.objects.get_setting", new=my_get_setting)
-class TestMessage(BaseTestCase):
+class TestMessage(NoSocketsTestCase):
     """
     Tests for Message
     """
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        """
-        Setup
-
-        :return:
-        :rtype:
-        """
-        super().setUpClass()
-
-        cls.user = create_fake_user(
-            character_id=random_id(), character_name="Bruce Wayne"
-        )
 
     def setUp(self) -> None:
         """
@@ -691,11 +689,26 @@ class TestMessage(BaseTestCase):
         :return:
         :rtype:
         """
+        super().setUp()
 
+        self.user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
         category = create_category()
-
         self.board = create_board(category=category)
-        self.child_board = create_board(category=category, parent_board=self.board)
+        self.child_board = create_board(
+            category=category,
+            parent_board=self.board,
+        )
         self.topic = create_topic(board=self.board)
         self.child_topic = create_topic(board=self.child_board)
 
@@ -706,6 +719,12 @@ class TestMessage(BaseTestCase):
         :return:
         :rtype:
         """
+        category = create_category()
+
+        self.board = create_board(category=category)
+        self.child_board = create_board(category=category, parent_board=self.board)
+        self.topic = create_topic(board=self.board)
+        self.child_topic = create_topic(board=self.child_board)
 
         # when
         message = create_message(topic=self.topic, user_created=self.user)
@@ -1009,25 +1028,10 @@ class TestMessage(BaseTestCase):
         )
 
 
-class TestTopic(BaseTestCase):
+class TestTopic(NoSocketsTestCase):
     """
     Tests for Topic
     """
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        """
-        Setup
-
-        :return:
-        :rtype:
-        """
-
-        super().setUpClass()
-
-        cls.user = create_fake_user(
-            character_id=random_id(), character_name="Bruce Wayne"
-        )
 
     def setUp(self) -> None:
         """
@@ -1037,10 +1041,39 @@ class TestTopic(BaseTestCase):
         :rtype:
         """
 
-        category = create_category(name="Science")
+        super().setUp()
 
+        self.user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        category = create_category(name="Science")
         self.board = create_board(category=category, name="Physics")
-        self.child_board = create_board(category=category, parent_board=self.board)
+        self.child_board = create_board(
+            category=category,
+            parent_board=self.board,
+        )
+
+    def test_save_handles_missing_old_instance(self) -> None:
+        topic = create_topic(subject="Mysteries", board=self.board)
+
+        with patch.object(
+            Topic.objects,
+            "get",
+            side_effect=Topic.DoesNotExist,
+        ):
+            topic.save()
+
+        topic.refresh_from_db()
+        self.assertEqual(first=topic.subject, second="Mysteries")
 
     def test_model_string_names(self):
         """
@@ -1248,7 +1281,7 @@ class TestTopic(BaseTestCase):
         self.assertEqual(first=topic.slug, second=expected_slug)
 
 
-class TestPersonalMessage(BaseTestCase):
+class TestPersonalMessage(NoSocketsTestCase):
     """
     Tests for PersonalMessage
     """
@@ -1266,8 +1299,38 @@ class TestPersonalMessage(BaseTestCase):
 
         # then
         self.assertEqual(
-            first=str(message), second='"Subject" from Bruce_Wayne to Lex_Luthor'
+            first=str(message), second='"Subject" from Jean-Luc_Picard to Data'
         )
+
+    @patch("aa_forum.helper.discord_messages.send_new_personal_message_notification")
+    def test_save_sends_notification_for_new_message(self, mock_notification) -> None:
+        """
+        Ensure that saving a new personal message sends a notification.
+
+        :param mock_notification:
+        :return:
+        """
+
+        message = create_personal_message(subject="Subject")
+
+        mock_notification.assert_called_once_with(message=message)
+
+    @patch("aa_forum.helper.discord_messages.send_new_personal_message_notification")
+    def test_save_does_not_notify_existing_message(self, mock_notification) -> None:
+        """
+        Ensure that updating an existing personal message does not send a notification.
+
+        :param mock_notification:
+        :return:
+        """
+
+        message = create_personal_message(subject="Subject")
+        mock_notification.reset_mock()
+
+        message.subject = "Updated"
+        message.save()
+
+        mock_notification.assert_not_called()
 
     @patch(MODELS_PATH + ".INTERNAL_URL_PREFIX", "-")
     def test_can_create_personal_message(self):
@@ -1285,7 +1348,7 @@ class TestPersonalMessage(BaseTestCase):
         self.assertEqual(first=message.subject, second="subject")
 
 
-class LastMessageSeen(BaseTestCase):
+class LastMessageSeen(NoSocketsTestCase):
     """
     Tests for LastMessageSeen
     """
@@ -1300,7 +1363,18 @@ class LastMessageSeen(BaseTestCase):
 
         # given
         topic = create_topic(subject="Alpha")
-        user = create_fake_user(character_id=random_id(), character_name="Bruce Wayne")
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
         message_time = dt.datetime(year=2022, month=1, day=12, hour=17, minute=30)
         message = create_last_message_seen(
             topic=topic, user=user, message_time=message_time
@@ -1310,10 +1384,12 @@ class LastMessageSeen(BaseTestCase):
         result = str(message)
 
         # then
-        self.assertEqual(first=result, second="Alpha-Bruce_Wayne-2022-01-12 17:30:00")
+        self.assertEqual(
+            first=result, second="Alpha-Jean-Luc_Picard-2022-01-12 17:30:00"
+        )
 
 
-class TestSetting(BaseTestCase):
+class TestSetting(NoSocketsTestCase):
     """
     Tests for Setting
     """
@@ -1409,3 +1485,24 @@ class TestSetting(BaseTestCase):
 
         # Check that both of our objects are identical
         self.assertEqual(first=settings_old, second=settings_first)
+
+
+class TestUserProfile(NoSocketsTestCase):
+    """
+    Test UserProfile model behaviour.
+    """
+
+    def test_string_representation(self) -> None:
+        """
+        Ensure that the string representation of the UserProfile is correct.
+
+        :return:
+        """
+
+        user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+
+        self.assertEqual(
+            first=str(profile),
+            second=f"Forum user profile: {user}",
+        )

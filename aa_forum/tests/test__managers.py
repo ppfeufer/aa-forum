@@ -4,20 +4,21 @@ Test managers
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
 from aa_forum.models import Board, Category, Topic
-from aa_forum.tests import BaseTestCase
-from aa_forum.tests.utils import create_fake_message, create_fake_user, random_id
+from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.messages import create_fake_message
 
 
-class TestBoard(BaseTestCase):
+class TestBoard(NoSocketsTestCase):
     """
     Tests for board manager
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up groups and categories
 
@@ -25,20 +26,20 @@ class TestBoard(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.group = Group.objects.create(name="Superhero")
-        cls.category = Category.objects.create(name="Science")
-
-    def setUp(self) -> None:
-        """
-        Set up user
-
-        :return:
-        :rtype:
-        """
-
-        self.user = create_fake_user(
-            character_id=random_id(), character_name="Bruce Wayne"
+        super().setUp()
+        self.group = Group.objects.create(name="Starfleet Officers")
+        self.category = Category.objects.create(name="Science")
+        self.user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
     def test_should_return_board_with_no_groups(self):
@@ -96,13 +97,12 @@ class TestBoard(BaseTestCase):
         self.assertNotIn(member=board, container=result)
 
 
-class TestTopic(BaseTestCase):
+class TestTopic(NoSocketsTestCase):
     """
     Tests for topic manager
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up groups and categories
 
@@ -110,22 +110,25 @@ class TestTopic(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-        cls.group = Group.objects.create(name="Superhero")
-        cls.category = Category.objects.create(name="Science")
-
-    def setUp(self) -> None:
-        """
-        Set up user and board
-
-        :return:
-        :rtype:
-        """
-
-        self.user = create_fake_user(
-            character_id=random_id(), character_name="Bruce Wayne"
+        super().setUp()
+        self.group = Group.objects.create(name="Starfleet Officers")
+        self.category = Category.objects.create(name="Science")
+        self.user = AuthUtils.create_member(username="Jean-Luc_Picard")
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
-        self.board = Board.objects.create(name="Physics", category=self.category)
+        self.board = Board.objects.create(
+            name="Physics",
+            category=self.category,
+        )
 
     def test_should_return_topic_normally_1(self):
         """

@@ -5,12 +5,14 @@ Unit tests for the fleetpings.helper.urls helper.
 # Standard Library
 from unittest.mock import patch
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Forum
 from aa_forum.helper.urls import reverse_absolute
-from aa_forum.tests import BaseTestCase
 
 
-class TestReverseAbsolute(BaseTestCase):
+class TestReverseAbsolute(NoSocketsTestCase):
     """
     Test reverse_absolute helper
     """

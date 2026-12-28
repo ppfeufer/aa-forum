@@ -5,13 +5,15 @@ Test for the providers module.
 # Standard Library
 import logging
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Forum
 from aa_forum import __title__
 from aa_forum.providers.applogger import AppLogger
-from aa_forum.tests import BaseTestCase
 
 
-class TestAppLogger(BaseTestCase):
+class TestAppLogger(NoSocketsTestCase):
     """
     Test the AppLogger provider.
     """

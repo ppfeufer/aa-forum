@@ -7,20 +7,17 @@ from django.test import RequestFactory
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
-from aa_forum.admin import (
-    BaseReadOnlyAdminMixin,
-    BoardAdmin,
-    CategoryAdmin,
-    TopicAdmin,
-)
+from aa_forum.admin import BaseReadOnlyAdminMixin, BoardAdmin, CategoryAdmin, TopicAdmin
 from aa_forum.models import Board, Category, Topic
-from aa_forum.tests import BaseTestCase
-from aa_forum.tests.utils import create_fake_messages, create_fake_user, random_id
+from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.messages import create_fake_messages
 
 
-class TestBaseReadOnlyAdminMixin(BaseTestCase):
+class TestBaseReadOnlyAdminMixin(NoSocketsTestCase):
     """
     Test the BaseReadOnlyAdminMixin class
     """
@@ -68,7 +65,7 @@ class TestBaseReadOnlyAdminMixin(BaseTestCase):
         self.assertFalse(mixin.has_delete_permission(request))
 
 
-class TestCategoryAdmin(BaseTestCase):
+class TestCategoryAdmin(NoSocketsTestCase):
     """
     Test the CategoryAdmin class
     """
@@ -76,6 +73,8 @@ class TestCategoryAdmin(BaseTestCase):
     def test_board_count_returns_zero_when_no_boards(self):
         """
         Ensure CategoryAdmin._board_count returns 0 when a category has no boards
+
+        :return: The board count, which should be 0.
         """
 
         category = Category.objects.create(name="Empty Category")
@@ -87,6 +86,8 @@ class TestCategoryAdmin(BaseTestCase):
     def test_board_count_returns_number_of_boards(self):
         """
         Ensure CategoryAdmin._board_count returns correct number of boards
+
+        :return: The board count for the category.
         """
 
         category = Category.objects.create(name="Filled Category")
@@ -100,7 +101,7 @@ class TestCategoryAdmin(BaseTestCase):
         self.assertEqual(admin_instance._board_count(category), 2)
 
 
-class TestBoardAdmin(BaseTestCase):
+class TestBoardAdmin(NoSocketsTestCase):
     """
     Test the BoardAdmin class
     """
@@ -108,6 +109,8 @@ class TestBoardAdmin(BaseTestCase):
     def test_groups_returns_empty_string_when_no_groups(self):
         """
         Ensure BoardAdmin._groups returns empty string when board has no groups
+
+        :return: An empty string.
         """
 
         category = Category.objects.create(name="No Groups")
@@ -120,6 +123,8 @@ class TestBoardAdmin(BaseTestCase):
     def test_groups_returns_html_with_group_names(self):
         """
         Ensure BoardAdmin._groups returns HTML with group names separated by <br>
+
+        :return: The HTML string containing group names separated by <br>.
         """
 
         category = Category.objects.create(name="With Groups")
@@ -142,6 +147,8 @@ class TestBoardAdmin(BaseTestCase):
     def test_topics_count_returns_zero_when_no_topics(self):
         """
         Ensure BoardAdmin._topics_count returns 0 when a board has no topics
+
+        :return: The topics count, which should be 0.
         """
 
         category = Category.objects.create(name="No Topics")
@@ -154,6 +161,8 @@ class TestBoardAdmin(BaseTestCase):
     def test_topics_count_returns_number_of_topics(self):
         """
         Ensure BoardAdmin._topics_count returns correct number of topics
+
+        :return: The topics count for the board.
         """
 
         category = Category.objects.create(name="Topicful")
@@ -168,7 +177,7 @@ class TestBoardAdmin(BaseTestCase):
         self.assertEqual(admin_instance._topics_count(board), 3)
 
 
-class TestTopicAdmin(BaseTestCase):
+class TestTopicAdmin(NoSocketsTestCase):
     """
     Test the TopicAdmin class
     """
@@ -176,6 +185,8 @@ class TestTopicAdmin(BaseTestCase):
     def test_messages_count_returns_zero_when_no_messages(self):
         """
         Ensure TopicAdmin._messages_count returns 0 when a topic has no messages
+
+        :return: The messages count, which should be 0.
         """
 
         category = Category.objects.create(name="No Messages")
@@ -189,6 +200,8 @@ class TestTopicAdmin(BaseTestCase):
     def test_messages_count_returns_number_of_messages(self):
         """
         Ensure TopicAdmin._messages_count returns correct number of messages
+
+        :return: The messages count for the topic.
         """
 
         category = Category.objects.create(name="Messages")
@@ -196,7 +209,18 @@ class TestTopicAdmin(BaseTestCase):
         topic = Topic.objects.create(subject="Chatter", board=board)
 
         # ensure at least one valid user exists for message creation
-        create_fake_user(character_id=random_id(), character_name="Poster")
+        _test_user = AuthUtils.create_member(username="William_Riker")
+        AuthUtils.add_main_character_2(
+            user=_test_user,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
 
         # create messages via helper which assigns valid users
         create_fake_messages(topic=topic, amount=2)
