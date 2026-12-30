@@ -4,14 +4,15 @@ Tests for the template tags
 
 # Standard Library
 from datetime import datetime
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 # Third Party
 from dateutil import parser
 
 # Django
 from django.template import TemplateSyntaxError
-from django.test import modify_settings
+from django.test import modify_settings, override_settings
 from django.urls import reverse
 
 # Alliance Auth
@@ -23,10 +24,75 @@ from aa_forum.models import PersonalMessage, get_sentinel_user
 from aa_forum.templatetags.aa_forum import (
     SetVarNode,
     aa_forum_time,
+    forum_sri,
     personal_message_unread_count,
 )
-from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.randomise import random_id
 from aa_forum.tests.fixtures.templates import render_template
+
+
+class TestForumSri(NoSocketsTestCase):
+    """
+    Test the forum_sri template tag
+    """
+
+    @patch("aa_forum.templatetags.aa_forum.sri")
+    def test_uses_sri_attrs_when_available(self, mock_sri) -> None:
+        """
+        Test the django-sri >= 1 sri_attrs branch
+        """
+
+        mock_sri.sri_attrs.return_value = (
+            'integrity="sha384-test" crossorigin="anonymous"'
+        )
+
+        result = forum_sri(path="css/aa-forum.min.css")
+
+        self.assertEqual(
+            first=result,
+            second='integrity="sha384-test" crossorigin="anonymous"',
+        )
+        mock_sri.sri_attrs.assert_called_once_with("css/aa-forum.min.css")
+
+    @override_settings(USE_SRI=False)
+    @patch(
+        "aa_forum.templatetags.aa_forum.sri",
+        new=SimpleNamespace(),
+    )
+    def test_returns_empty_when_sri_disabled(self) -> None:
+        """
+        Test the legacy branch with SRI disabled
+        """
+
+        result = forum_sri(path="css/aa-forum.min.css")
+
+        self.assertEqual(first=result, second="")
+
+    @override_settings(USE_SRI=True)
+    @patch("aa_forum.templatetags.aa_forum.flatatt")
+    def test_returns_integrity_attributes_when_sri_enabled(self, mock_flatatt) -> None:
+        """
+        Test the legacy branch with SRI enabled
+        """
+
+        mock_flatatt.return_value = 'integrity="sha384-test" crossorigin="anonymous"'
+        mock_sri_integrity_static = MagicMock(return_value="sha384-test")
+        legacy_sri = SimpleNamespace(sri_integrity_static=mock_sri_integrity_static)
+
+        with patch(
+            "aa_forum.templatetags.aa_forum.sri",
+            new=legacy_sri,
+        ):
+            result = forum_sri(path="css/aa-forum.min.css")
+
+        self.assertEqual(
+            first=result,
+            second='integrity="sha384-test" crossorigin="anonymous"',
+        )
+        mock_sri_integrity_static.assert_called_once_with("css/aa-forum.min.css")
+        mock_flatatt.assert_called_once_with(
+            {"integrity": "sha384-test", "crossorigin": "anonymous"}
+        )
 
 
 class TestMainCharacterName(NoSocketsTestCase):

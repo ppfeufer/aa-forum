@@ -1,3 +1,5 @@
-{% load sri %}
+{% load aa_forum static %}
 
-{% sri_static "django_ckeditor_5/dist/styles.css" %}
+{% with ckeditor5_css="django_ckeditor_5/dist/styles.css" %}
+    <link rel="stylesheet" href="{% static ckeditor5_css %}"{% forum_sri ckeditor5_css %}>
+{% endwith %}

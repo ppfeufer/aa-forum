@@ -27,7 +27,6 @@ from aa_forum.models import (
     _users_with_permission,
     get_sentinel_user,
 )
-from aa_forum.tests import random_id
 from aa_forum.tests.fixtures.messages import create_fake_messages
 from aa_forum.tests.fixtures.models import (
     create_board,
@@ -38,6 +37,7 @@ from aa_forum.tests.fixtures.models import (
     create_setting,
     create_topic,
 )
+from aa_forum.tests.fixtures.randomise import random_id
 from aa_forum.tests.fixtures.settings import my_get_setting
 
 MODELS_PATH = "aa_forum.models"

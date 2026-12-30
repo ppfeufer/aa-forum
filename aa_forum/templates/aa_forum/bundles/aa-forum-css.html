@@ -1,3 +1,5 @@
-{% load sri %}
+{% load aa_forum static %}
 
-{% sri_static "aa_forum/css/aa-forum.min.css" %}
+{% with aa_forum_css="aa_forum/css/aa-forum.min.css" %}
+    <link rel="stylesheet" href="{% static aa_forum_css %}"{% forum_sri aa_forum_css %}>
+{% endwith %}

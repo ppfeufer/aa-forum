@@ -1,3 +1,6 @@
-{% load sri %}
+{% load aa_forum %}
+{% load static %}
 
-{% sri_static "aa_forum/javascript/aa-forum-admin.min.js" %}
+{% with aa_forum_admin_js="aa_forum/javascript/aa-forum-admin.min.js" %}
+    <script src="{% static aa_forum_admin_js %}"{% forum_sri aa_forum_admin_js %}></script>
+{% endwith %}

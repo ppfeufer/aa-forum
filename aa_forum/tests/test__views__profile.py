@@ -14,7 +14,7 @@ from allianceauth.tests.auth_utils import AuthUtils
 
 # AA Forum
 from aa_forum.models import Setting, UserProfile
-from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.randomise import random_id
 
 fake = Faker()
 

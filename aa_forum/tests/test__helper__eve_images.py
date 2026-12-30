@@ -8,7 +8,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
 from aa_forum.helper.eve_images import get_character_portrait_from_evecharacter
-from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.randomise import random_id
 
 
 class TestHelperEveImages(NoSocketsTestCase):

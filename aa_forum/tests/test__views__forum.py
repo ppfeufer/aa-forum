@@ -28,8 +28,8 @@ from allianceauth.utils.testing import NoSocketsTestCase
 # AA Forum
 from aa_forum.helper.text import string_cleanup
 from aa_forum.models import Board, Category, LastMessageSeen, Message, Topic
-from aa_forum.tests import random_id
 from aa_forum.tests.fixtures.messages import create_fake_message, create_fake_messages
+from aa_forum.tests.fixtures.randomise import random_id
 from aa_forum.tests.fixtures.settings import my_get_setting
 from aa_forum.views.forum import topic_first_unread_message, unread_topics_count
 

@@ -15,7 +15,7 @@ from aa_forum.models import (
     Setting,
     Topic,
 )
-from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.randomise import random_id
 from aa_forum.tests.fixtures.users import get_or_create_test_user
 
 fake = Faker()
