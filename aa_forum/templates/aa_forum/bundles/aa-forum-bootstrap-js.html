@@ -1,3 +1,5 @@
-{% load sri %}
+{% load aa_sri static %}
 
-{% sri_static "aa_forum/javascript/aa-forum-bootstrap.min.js" %}
+{% with aa_forum_bootstrap_js="aa_forum/javascript/aa-forum-bootstrap.min.js" %}
+    <script src="{% static aa_forum_bootstrap_js %}"{% aa_sri aa_forum_bootstrap_js %}></script>
+{% endwith %}

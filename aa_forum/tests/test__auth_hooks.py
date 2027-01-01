@@ -13,7 +13,7 @@ from allianceauth.tests.auth_utils import AuthUtils
 from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
-from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.randomise import random_id
 
 
 class TestHooks(NoSocketsTestCase):

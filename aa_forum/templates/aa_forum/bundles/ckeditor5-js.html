@@ -1,3 +1,5 @@
-{% load sri %}
+{% load aa_sri static %}
 
-{% sri_static "django_ckeditor_5/dist/bundle.js" %}
+{% with ckeditor5_js="django_ckeditor_5/dist/bundle.js" %}
+    <script src="{% static ckeditor5_js %}"{% aa_sri ckeditor5_js %}></script>
+{% endwith %}

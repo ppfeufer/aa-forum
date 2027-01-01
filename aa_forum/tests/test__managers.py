@@ -9,8 +9,8 @@ from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Forum
 from aa_forum.models import Board, Category, Topic
-from aa_forum.tests import random_id
 from aa_forum.tests.fixtures.messages import create_fake_message
+from aa_forum.tests.fixtures.randomise import random_id
 
 
 class TestBoard(NoSocketsTestCase):

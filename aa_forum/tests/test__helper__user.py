@@ -10,8 +10,8 @@ from allianceauth.utils.testing import NoSocketsTestCase
 # AA Forum
 from aa_forum.helper.user import get_main_character_from_user
 from aa_forum.models import get_sentinel_user
-from aa_forum.tests import random_id
 from aa_forum.tests.fixtures.eve import create_eve_character
+from aa_forum.tests.fixtures.randomise import random_id
 
 
 class TestGetMainCharacterFromUser(NoSocketsTestCase):

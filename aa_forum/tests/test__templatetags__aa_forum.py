@@ -25,7 +25,7 @@ from aa_forum.templatetags.aa_forum import (
     aa_forum_time,
     personal_message_unread_count,
 )
-from aa_forum.tests import random_id
+from aa_forum.tests.fixtures.randomise import random_id
 from aa_forum.tests.fixtures.templates import render_template
 
 

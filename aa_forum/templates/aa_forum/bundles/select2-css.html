@@ -1,4 +1,9 @@
-{% load sri %}
+{% load aa_sri static %}
 
-{% sri_static "aa_forum/libs/select2/4.1.0-rc1/css/select2.min.css" %}
-{% sri_static "aa_forum/libs/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css" %}
+{% with select2_css="aa_forum/libs/select2/4.1.0-rc1/css/select2.min.css" %}
+    <link rel="stylesheet" href="{% static select2_css %}"{% aa_sri select2_css %}>
+{% endwith %}
+
+{% with select2_bootstrap_theme_css="aa_forum/libs/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css" %}
+    <link rel="stylesheet" href="{% static select2_bootstrap_theme_css %}"{% aa_sri select2_bootstrap_theme_css %}>
+{% endwith %}

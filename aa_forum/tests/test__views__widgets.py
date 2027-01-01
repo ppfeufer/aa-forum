@@ -16,9 +16,9 @@ from allianceauth.utils.testing import NoSocketsTestCase
 # AA Forum
 from aa_forum.helper.user import get_user_profile
 from aa_forum.models import LastMessageSeen
-from aa_forum.tests import random_id
 from aa_forum.tests.fixtures.messages import create_fake_messages
 from aa_forum.tests.fixtures.models import create_board, create_category, create_topic
+from aa_forum.tests.fixtures.randomise import random_id
 from aa_forum.views.widgets import dashboard_widgets
 
 
