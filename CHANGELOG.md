@@ -47,6 +47,10 @@ Section Order:
 
 - Stored XSS risk when forum messages are displayed
 
+### Changed
+
+- Use AA template tag for Django SRI compatibility
+
 ## [3.4.0] - 2026-12-07
 
 ### Changed

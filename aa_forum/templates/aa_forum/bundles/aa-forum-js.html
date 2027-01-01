@@ -1,5 +1,5 @@
-{% load aa_forum static %}
+{% load aa_sri static %}
 
 {% with aa_forum_js="aa_forum/javascript/aa-forum.min.js" %}
-    <script src="{% static aa_forum_js %}"{% forum_sri aa_forum_js %}></script>
+    <script src="{% static aa_forum_js %}"{% aa_sri aa_forum_js %}></script>
 {% endwith %}

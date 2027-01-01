@@ -1,5 +1,5 @@
-{% load aa_forum static %}
+{% load aa_sri static %}
 
 {% with aa_forum_ckeditor_js="aa_forum/javascript/aa-forum-ckeditor.min.js" %}
-    <script src="{% static aa_forum_ckeditor_js %}"{% forum_sri aa_forum_ckeditor_js %}></script>
+    <script src="{% static aa_forum_ckeditor_js %}"{% aa_sri aa_forum_ckeditor_js %}></script>
 {% endwith %}

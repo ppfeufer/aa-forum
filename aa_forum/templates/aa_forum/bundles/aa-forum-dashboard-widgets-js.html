@@ -1,5 +1,5 @@
-{% load aa_forum static %}
+{% load aa_sri static %}
 
 {% with aa_forum_dashboard_widgets_js="aa_forum/javascript/aa-forum-dashboard-widgets.min.js" %}
-    <script src="{% static aa_forum_dashboard_widgets_js %}"{% forum_sri aa_forum_dashboard_widgets_js %}></script>
+    <script src="{% static aa_forum_dashboard_widgets_js %}"{% aa_sri aa_forum_dashboard_widgets_js %}></script>
 {% endwith %}
